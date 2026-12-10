@@ -33,9 +33,17 @@ ifeq ($(MKLROOT),)
 $(error FFT=mkl needs MKLROOT: source <oneAPI>/setvars.sh or <oneAPI>/mkl/latest/env/vars.sh)
 endif
 MKL_LIB_DIR ?= $(firstword $(wildcard $(MKLROOT)/lib/intel64) $(MKLROOT)/lib)
-# sequential MKL; for threaded FFTs: MKL_LIBS="-lmkl_intel_lp64 -lmkl_gnu_thread -lmkl_core -lgomp"
+# MKL_STATIC=1: MKL linked into the program (no MKL needed where it runs);
+# otherwise shared, sequential MKL with an RPATH to MKL_LIB_DIR. Threaded:
+# MKL_LIBS="-lmkl_intel_lp64 -lmkl_gnu_thread -lmkl_core -lgomp"
+MKL_STATIC ?= 0
+ifeq ($(MKL_STATIC),1)
+FFT_LINK = -Wl,--start-group $(MKL_LIB_DIR)/libmkl_intel_lp64.a $(MKL_LIB_DIR)/libmkl_sequential.a \
+	$(MKL_LIB_DIR)/libmkl_core.a -Wl,--end-group -lpthread -ldl
+else
 MKL_LIBS ?= -lmkl_intel_lp64 -lmkl_sequential -lmkl_core
 FFT_LINK = -L$(MKL_LIB_DIR) -Wl,-rpath,$(MKL_LIB_DIR) -Wl,--no-as-needed $(MKL_LIBS) -lpthread -ldl
+endif
 else ifeq ($(FFT),fftw3)
 FFTW3_LIBS ?= -lfftw3
 FFT_LINK = $(FFTW3_LIBS)
