@@ -110,3 +110,15 @@ PFFT_SRC_DIR    = $(PFFT_ROOT)/src/pfft
 PFFT_LIB_DIR    = $(PFFT_ROOT)/lib
 
 SUPER_LU_INC_DIR    = ../SuperLU/SRC
+
+# FFT library used by pfft++:
+#   bundled  FFTW 2.1.3 in pfft++/src/fftw-2.1.3 (built here)
+#   mkl      Intel oneMKL, its FFTW3 interface (needs MKLROOT: source setvars.sh)
+#   fftw3    an FFTW 3 library (FFTW3_LIBS, default -lfftw3)
+# Default: mkl when MKLROOT is set, bundled otherwise. Override: make FFT=...
+FFT ?= $(if $(MKLROOT),mkl,bundled)
+ifeq ($(FFT),bundled)
+FFT_CPPFLAGS =
+else
+FFT_CPPFLAGS = -DPFFT_FFTW3
+endif

@@ -33,7 +33,15 @@ TEST_VECTOR3D_DIR = $(PFFT_SRC_DIR)/test_vector3D
 
 ARCH	:= $(shell $(PFFT_UTIL)/config.guess)
 
-all:  $(PFFT_LIB_DIR)/$(ARCH) $(FFTW_LIB_DIR)/libfftw.a
+ifeq ($(FFT),bundled)
+FFTW_DEP  = $(FFTW_LIB_DIR)/libfftw.a
+FFTW_LIBS = $(FFTW_LIB_DIR)/libfftw.a $(FFTW_LIB_DIR)/librfftw.a
+else
+FFTW_DEP  =
+FFTW_LIBS =
+endif
+
+all:  $(PFFT_LIB_DIR)/$(ARCH) $(FFTW_DEP)
 	@echo making ...;
 	${MAKE} -C $(PFFT_SRC_DIR);
 	${MAKE} -C $(CLAPACK_SRC_DIR); 
@@ -43,8 +51,7 @@ all:  $(PFFT_LIB_DIR)/$(ARCH) $(FFTW_LIB_DIR)/libfftw.a
 	$(PFFT_SRC_DIR)/$(ARCH)/pfft.o \
 	$(DENSE_SRC_DIR)/$(ARCH)/pfftDense.o \
 	$(PFFT_LIB_DIR)/$(ARCH)/clapack.a \
-	$(FFTW_LIB_DIR)/libfftw.a \
-	$(FFTW_LIB_DIR)/librfftw.a \
+	$(FFTW_LIBS) \
 	-o $(PFFT_LIB_DIR)/$(ARCH)/pfft.o 
 
 $(FFTW_LIB_DIR)/libfftw.a: $(FFTW_ROOT)

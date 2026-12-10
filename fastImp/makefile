@@ -25,6 +25,24 @@ FFTW_LIB_DIR = $(PFFT_ROOT)/src/fftw-2.1.3/$(ARCH)/lib
 
 ARCH	:= $(shell $(SURF_UTIL)/config.guess)
 
+# FFT library (FFT, see def.makefile)
+ifeq ($(FFT),bundled)
+FFT_LINK = $(FFTW_LIB_DIR)/libfftw.a $(FFTW_LIB_DIR)/librfftw.a
+else ifeq ($(FFT),mkl)
+ifeq ($(MKLROOT),)
+$(error FFT=mkl needs MKLROOT: source <oneAPI>/setvars.sh or <oneAPI>/mkl/latest/env/vars.sh)
+endif
+MKL_LIB_DIR ?= $(firstword $(wildcard $(MKLROOT)/lib/intel64) $(MKLROOT)/lib)
+# sequential MKL; for threaded FFTs: MKL_LIBS="-lmkl_intel_lp64 -lmkl_gnu_thread -lmkl_core -lgomp"
+MKL_LIBS ?= -lmkl_intel_lp64 -lmkl_sequential -lmkl_core
+FFT_LINK = -L$(MKL_LIB_DIR) -Wl,-rpath,$(MKL_LIB_DIR) -Wl,--no-as-needed $(MKL_LIBS) -lpthread -ldl
+else ifeq ($(FFT),fftw3)
+FFTW3_LIBS ?= -lfftw3
+FFT_LINK = $(FFTW3_LIBS)
+else
+$(error FFT must be bundled, mkl or fftw3 (not "$(FFT)"))
+endif
+
 all:	fastImp
 
 fastImp: $(SURF_BIN_DIR)/$(ARCH) 
@@ -39,11 +57,10 @@ fastImp: $(SURF_BIN_DIR)/$(ARCH)
 	$(MESH_SRC_DIR)/$(ARCH)/surfMesh.o \
 	$(PFFT_LIB_DIR)/$(ARCH)/pfft.o \
 	-o $(SURF_BIN_DIR)/$(ARCH)/fastimp -lm \
-	$(FFTW_LIB_DIR)/libfftw.a \
-	$(FFTW_LIB_DIR)/librfftw.a \
 	$(SUPER_LU_LIB_DIR)/superlu.a \
 	$(PFFT_LIB_DIR)/$(ARCH)/clapack.a \
-	$(SUPER_LU_LIB_DIR)/blas.a;
+	$(SUPER_LU_LIB_DIR)/blas.a \
+	$(FFT_LINK);
 
 $(SURF_BIN_DIR)/$(ARCH): 
 	if [ ! -d $(SURF_BIN_DIR)/$(ARCH) ]; then\

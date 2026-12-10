@@ -3,7 +3,7 @@
 # These statements are included in several of the 
 # makefiles in the src/* directories. 
 #
-CFLAG = -c $(GPROF_FLAG) $(GDB_FLAG) $(OPTIM_FLAGS_FOR_C++) $(CONSTRUCTOR) \
+CFLAG = -c $(FFT_CPPFLAGS) $(GPROF_FLAG) $(GDB_FLAG) $(OPTIM_FLAGS_FOR_C++) $(CONSTRUCTOR) \
            $(MCMODEL) $(PIC) $(PERMISSIVE) \
 	   $(WARNING_FLAGS) $(MORE_WARNING_FLAGS) \
            $(DEBUG_FLAG) $(SURF_RUN_TIME) $(SURF_PROGRESS) $(SURF_MEMORY) \

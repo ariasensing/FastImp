@@ -2,7 +2,7 @@
 # These statements are included in several of the 
 # makefiles in the src/* directories. 
 #
-CFLAG = -c $(GDB_FLAG) $(OPTIM_FLAGS_FOR_C++) $(WARNING_FLAGS) \
+CFLAG = -c $(FFT_CPPFLAGS) $(GDB_FLAG) $(OPTIM_FLAGS_FOR_C++) $(WARNING_FLAGS) \
 	   $(CONSTRUCTOR) \
            $(PRINT_PROGRESS) $(DEBUG_FLAG) $(PRINT_RUN_TIME) \
 	   $(MEMORY_REPORT) $(DEBUG_ELEMENT) $(DEBUG_GRID) \
