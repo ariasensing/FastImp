@@ -33,6 +33,11 @@ TEST_VECTOR3D_DIR = $(PFFT_SRC_DIR)/test_vector3D
 
 ARCH	:= $(shell $(PFFT_UTIL)/config.guess)
 
+# FFTW 2.1.3 is old C (implicit int / declarations, an error by default since
+# GCC 14: -std=gnu89), and a git checkout's timestamps make its Makefile rerun
+# aclocal / automake, which fail with current autotools: they are disabled.
+FFTW_NO_AUTOTOOLS = ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true
+
 ifeq ($(FFT),bundled)
 FFTW_DEP  = $(FFTW_LIB_DIR)/libfftw.a
 FFTW_LIBS = $(FFTW_LIB_DIR)/libfftw.a $(FFTW_LIB_DIR)/librfftw.a
@@ -55,9 +60,9 @@ all:  $(PFFT_LIB_DIR)/$(ARCH) $(FFTW_DEP)
 	-o $(PFFT_LIB_DIR)/$(ARCH)/pfft.o 
 
 $(FFTW_LIB_DIR)/libfftw.a: $(FFTW_ROOT)
-	cd $(FFTW_ROOT); ../configure --prefix=$(FFTW_ROOT);
-	${MAKE} -C $(FFTW_SRC_DIR);
-	${MAKE} -C $(FFTW_SRC_DIR) install;
+	cd $(FFTW_ROOT); CC="$(CC) -std=gnu89" ../configure --prefix=$(FFTW_ROOT);
+	${MAKE} -C $(FFTW_SRC_DIR) $(FFTW_NO_AUTOTOOLS);
+	${MAKE} -C $(FFTW_SRC_DIR) $(FFTW_NO_AUTOTOOLS) install;
 
 $(FFTW_ROOT): 
 	if [ ! -d $(FFTW_ROOT) ]; then \
@@ -79,9 +84,9 @@ tests:
 $(PFFT_LIB_DIR)/$(ARCH)/pfft.o: all
 
 fftw:  $(FFTW_ROOT) 
-	cd $(FFTW_ROOT); ../configure --prefix=$(FFTW_ROOT);
-	${MAKE} -C $(FFTW_SRC_DIR);
-	${MAKE} -C $(FFTW_SRC_DIR) install;
+	cd $(FFTW_ROOT); CC="$(CC) -std=gnu89" ../configure --prefix=$(FFTW_ROOT);
+	${MAKE} -C $(FFTW_SRC_DIR) $(FFTW_NO_AUTOTOOLS);
+	${MAKE} -C $(FFTW_SRC_DIR) $(FFTW_NO_AUTOTOOLS) install;
 
 depend:
 	${MAKE} -C $(PFFT_SRC_DIR) depend; 

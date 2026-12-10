@@ -33,7 +33,8 @@ ARCH         = ar
 ARCHFLAGS    = cr
 RANLIB       = ranlib
 
-CC           = gcc
+# old C (implicit int / declarations): an error by default since GCC 14
+CC           = gcc -std=gnu89
 #CFLAGS      = -g
 CFLAGS       = -O3
 #CFLAGS       = -Wall -O2 

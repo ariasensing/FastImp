@@ -1,0 +1,15 @@
+# build outputs (FastImp builds in the source tree)
+*.o
+*.a
+m.depends
+m.depends.foo
+fastImp/bin/*/
+fastImp/lib/*/
+pfft++/lib/*/
+pfft++/bin/*/
+*/src/*/x86_64-*/
+*/src/*/*-linux-gnu/
+pfft++/src/fftw-2.1.3/*-linux-gnu/
+fastImp/test/**/Zm.dat
+fastImp/test/**/R.dat
+fastImp/test/**/L.dat
